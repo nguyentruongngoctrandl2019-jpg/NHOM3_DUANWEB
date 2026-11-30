@@ -1,19 +1,19 @@
 <?php return array(
     'root' => array(
-        'name' => 'cttech/store',
+        'name' => 'ct-tech-store/website',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '19e5118ac16f2b11bd1925141bfb0847f6bcbcad',
+        'reference' => 'eff97b9042e9a37ca0fe80d28d6a3ae8708d485d',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
         'dev' => true,
     ),
     'versions' => array(
-        'cttech/store' => array(
+        'ct-tech-store/website' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '19e5118ac16f2b11bd1925141bfb0847f6bcbcad',
+            'reference' => 'eff97b9042e9a37ca0fe80d28d6a3ae8708d485d',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

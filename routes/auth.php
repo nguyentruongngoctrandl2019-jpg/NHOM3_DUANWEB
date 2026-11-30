@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-return [];
 namespace app\Support;
 
 use app\Models\Permission;
