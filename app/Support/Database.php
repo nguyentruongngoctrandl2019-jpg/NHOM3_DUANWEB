@@ -16,7 +16,7 @@ final class Database
     public static function connect(
         ?array $config = null
     ): PDO {
-
+        var_dump($config);
         if ($config === null) {
 
             if (self::$connection !== null) {

@@ -30,7 +30,7 @@ return [
 
     'password' => $password !== false
         ? $password
-        : 'mysql',
+        : '',
 
     'charset' => 'utf8mb4',
 

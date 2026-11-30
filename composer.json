@@ -5,12 +5,13 @@
     "license": "proprietary",
     "require": {
         "php": "^8.2",
+        "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
         "ext-sodium": "*",
-        "ext-mbstring": "*",
         "guzzlehttp/psr7": "^2.0",
-        "phpdevcommunity/php-router": "^3.1"
+        "phpdevcommunity/php-router": "^3.1",
+        "vlucas/phpdotenv": "^5.8"
     },
     "autoload": {
         "psr-4": {
