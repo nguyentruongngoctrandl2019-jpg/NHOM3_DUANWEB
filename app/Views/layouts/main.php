@@ -1,51 +1,83 @@
-
 <?php
-use App\Support\View;
 
-$pageTitle = $pageTitle ?? 'CT TECH STORE';
+declare(strict_types=1);
+
+$pageTitle = $pageTitle ?? $title ?? 'CT TECH STORE';
 $content = $content ?? '';
+
 ?>
 
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title><?= View::e($pageTitle) ?></title>
+    <meta name="description"
+          content="CT TECH STORE - Website bán hàng điện máy trực tuyến">
 
-<link rel="stylesheet" href="/assets/app.css?v=3">
-    <link rel="stylesheet" href="/assets/app.css">
+    <title>
+        <?= htmlspecialchars(
+            (string) $pageTitle,
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>
+    </title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/assets/app.css?v=4">
+
+    <style>
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .site-main {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+    </style>
+
 </head>
 
-<body class="bg-[#F9FCE7] text-gray-900">
+<body>
 
+    <!-- HEADER -->
     <?php require __DIR__ . '/header.php'; ?>
 
-    <main class="min-h-screen">
+    <!-- NOI DUNG CHINH -->
+    <main id="main" class="site-main">
+
         <?= $content ?>
+
     </main>
 
+    <!-- FOOTER -->
     <?php require __DIR__ . '/footer.php'; ?>
 
 </body>
-</html>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $e($title ?? 'CT Tech Store') ?></title>
-    <link rel="stylesheet" href="/assets/app.css">
-</head>
-<body>
-    <header class="wrap">
-        <a href="/">CT Tech Store</a>
-        <nav aria-label="Điều hướng chính">
-            <a href="/products">Sản phẩm</a>
-            <a href="/cart">Giỏ hàng</a>
-        </nav>
-    </header>
 
-    <main id="main" class="wrap grow site-main">
-        <?= $content ?>
-    </main>
-</body>
 </html>
