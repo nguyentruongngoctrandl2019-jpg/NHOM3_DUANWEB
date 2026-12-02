@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInite3ec29807b14bd1880f383ecc273efd3
+class ComposerStaticInitc7aa51e7f774f390a41c374adcfcb6c6
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -26,6 +26,7 @@ class ComposerStaticInite3ec29807b14bd1880f383ecc273efd3
             'Psr\\Http\\Server\\' => 16,
             'Psr\\Http\\Message\\' => 17,
             'PhpDevCommunity\\' => 16,
+            'PHPMailer\\PHPMailer\\' => 20,
         ),
         'G' =>
         array (
@@ -59,6 +60,10 @@ class ComposerStaticInite3ec29807b14bd1880f383ecc273efd3
         'PhpDevCommunity\\' =>
         array (
             0 => __DIR__ . '/..' . '/phpdevcommunity/php-router/src',
+        ),
+        'PHPMailer\\PHPMailer\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/phpmailer/phpmailer/src',
         ),
         'GuzzleHttp\\Psr7\\' =>
         array (
@@ -133,6 +138,13 @@ class ComposerStaticInite3ec29807b14bd1880f383ecc273efd3
         'GuzzleHttp\\Psr7\\UriNormalizer' => __DIR__ . '/..' . '/guzzlehttp/psr7/src/UriNormalizer.php',
         'GuzzleHttp\\Psr7\\UriResolver' => __DIR__ . '/..' . '/guzzlehttp/psr7/src/UriResolver.php',
         'GuzzleHttp\\Psr7\\Utils' => __DIR__ . '/..' . '/guzzlehttp/psr7/src/Utils.php',
+        'PHPMailer\\PHPMailer\\DSNConfigurator' => __DIR__ . '/..' . '/phpmailer/phpmailer/src/DSNConfigurator.php',
+        'PHPMailer\\PHPMailer\\Exception' => __DIR__ . '/..' . '/phpmailer/phpmailer/src/Exception.php',
+        'PHPMailer\\PHPMailer\\OAuth' => __DIR__ . '/..' . '/phpmailer/phpmailer/src/OAuth.php',
+        'PHPMailer\\PHPMailer\\OAuthTokenProvider' => __DIR__ . '/..' . '/phpmailer/phpmailer/src/OAuthTokenProvider.php',
+        'PHPMailer\\PHPMailer\\PHPMailer' => __DIR__ . '/..' . '/phpmailer/phpmailer/src/PHPMailer.php',
+        'PHPMailer\\PHPMailer\\POP3' => __DIR__ . '/..' . '/phpmailer/phpmailer/src/POP3.php',
+        'PHPMailer\\PHPMailer\\SMTP' => __DIR__ . '/..' . '/phpmailer/phpmailer/src/SMTP.php',
         'PhpDevCommunity\\Attribute\\AttributeRouteCollector' => __DIR__ . '/..' . '/phpdevcommunity/php-router/src/Attribute/AttributeRouteCollector.php',
         'PhpDevCommunity\\Attribute\\ControllerRoute' => __DIR__ . '/..' . '/phpdevcommunity/php-router/src/Attribute/ControllerRoute.php',
         'PhpDevCommunity\\Attribute\\Route' => __DIR__ . '/..' . '/phpdevcommunity/php-router/src/Attribute/Route.php',
@@ -178,9 +190,9 @@ class ComposerStaticInite3ec29807b14bd1880f383ecc273efd3
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInite3ec29807b14bd1880f383ecc273efd3::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInite3ec29807b14bd1880f383ecc273efd3::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInite3ec29807b14bd1880f383ecc273efd3::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitc7aa51e7f774f390a41c374adcfcb6c6::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitc7aa51e7f774f390a41c374adcfcb6c6::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitc7aa51e7f774f390a41c374adcfcb6c6::$classMap;
 
         }, null, ClassLoader::class);
     }

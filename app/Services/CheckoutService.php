@@ -81,4 +81,25 @@ final class CheckoutService
             throw $exception;
         }
     }
+
+    public function sendOrderConfirmation(int $userId, string $publicId): void
+    {
+        $query = $this->db->prepare(
+            'SELECT u.email, o.public_id, o.recipient_name, o.grand_total
+             FROM orders o
+             JOIN users u ON u.id = o.user_id
+             WHERE o.public_id = ?
+               AND o.user_id = ?
+               AND o.status <> ?'
+        );
+
+        $query->execute([$publicId, $userId, 'cancelled']);
+        $order = $query->fetch(PDO::FETCH_ASSOC);
+
+        if ($order === false || !filter_var($order['email'], FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        OrderMailer::sendConfirmation($order);
+    }
 }

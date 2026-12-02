@@ -16,7 +16,6 @@ final class Database
     public static function connect(
         ?array $config = null
     ): PDO {
-
         if ($config === null) {
 
             if (self::$connection !== null) {
@@ -50,9 +49,9 @@ final class Database
         }
 
         $dsn = "mysql:host={$host};"
-             . "port={$port};"
-             . "dbname={$name};"
-             . "charset={$charset}";
+            . "port={$port};"
+            . "dbname={$name};"
+            . "charset={$charset}";
 
         $db = new PDO(
             $dsn,

@@ -10,6 +10,7 @@ use App\Support\{Auth, Http, Input};
 use DomainException;
 use InvalidArgumentException;
 use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
+use Throwable;
 
 final class CheckoutController
 {
@@ -32,6 +33,12 @@ final class CheckoutController
 
     public function place(ServerRequestInterface $request, array $params): ResponseInterface
     {
+        $userId = Auth::userId();
+
+        if ($userId === null) {
+            return Http::redirect('/login');
+        }
+
         $form = Input::form($request);
         $token = Input::text($form, 'checkout_token');
 
@@ -60,13 +67,28 @@ final class CheckoutController
         }
 
         try {
-            $publicId = $this->service->place(Auth::userId(), $token, $contact);
-            $_SESSION['checkout_completed_order'] = $publicId;
-
-            return Http::redirect('/orders/' . $publicId);
+            $publicId = $this->service->place($userId, $token, $contact);
         } catch (DomainException | InvalidArgumentException $error) {
             return $this->page($token, $contact, $error->getMessage(), 409);
         }
+
+        $_SESSION['checkout_completed_order'] = $publicId;
+
+        // Chỉ thử gửi một lần cho cùng mã đặt hàng trong phiên này.
+        if ($_SESSION['checkout_tokens'][$token] !== 'mail_attempted') {
+            $_SESSION['checkout_tokens'][$token] = 'mail_attempted';
+
+            try {
+                $this->service->sendOrderConfirmation($userId, $publicId);
+            } catch (Throwable $error) {
+                error_log(
+                    'CT Tech Store: lỗi gửi email xác nhận đơn '
+                    . $publicId . ' (' . $error::class . ')'
+                );
+            }
+        }
+
+        return Http::redirect('/orders/' . $publicId);
     }
 
     private function page(
