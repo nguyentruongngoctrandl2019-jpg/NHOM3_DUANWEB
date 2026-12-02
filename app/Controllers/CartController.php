@@ -43,7 +43,7 @@ final class CartController
     }
 
     // ==========================================
-    // 3. THEM SAN PHAM VAO GIO HANG
+    // 3. THEM SAN PHAM
     // ==========================================
 
     public function add(
@@ -51,14 +51,11 @@ final class CartController
         array $params = []
     ): ResponseInterface {
 
-        return $this->mutate(
-            $request,
-            'add'
-        );
+        return $this->mutate($request, 'add');
     }
 
     // ==========================================
-    // 4. CAP NHAT SO LUONG SAN PHAM
+    // 4. CAP NHAT SO LUONG
     // ==========================================
 
     public function update(
@@ -66,14 +63,11 @@ final class CartController
         array $params = []
     ): ResponseInterface {
 
-        return $this->mutate(
-            $request,
-            'update'
-        );
+        return $this->mutate($request, 'update');
     }
 
     // ==========================================
-    // 5. XOA SAN PHAM KHOI GIO HANG
+    // 5. XOA SAN PHAM
     // ==========================================
 
     public function remove(
@@ -81,10 +75,7 @@ final class CartController
         array $params = []
     ): ResponseInterface {
 
-        return $this->mutate(
-            $request,
-            'remove'
-        );
+        return $this->mutate($request, 'remove');
     }
 
     // ==========================================
@@ -96,23 +87,20 @@ final class CartController
         string $action
     ): ResponseInterface {
 
-        // Kiem tra dang nhap.
         $userId = Auth::userId();
 
+        // Yeu cau dang nhap khi thay doi gio hang.
         if ($userId === null) {
-
             return Http::redirect('/login');
         }
 
         // Lay du lieu tu form.
         $form = Input::form($request);
 
-        // Lay ID san pham.
         $id = Input::positive(
             $form['product_id'] ?? null
         );
 
-        // Lay so luong san pham.
         $quantity = Input::positive(
             $form['quantity'] ?? null,
             1000000
@@ -126,7 +114,6 @@ final class CartController
                 && $quantity === null
             )
         ) {
-
             return $this->page(
                 'Mã sản phẩm hoặc số lượng không hợp lệ.'
             );
@@ -134,7 +121,7 @@ final class CartController
 
         try {
 
-            // Thuc hien thao tac gio hang.
+            // Cap nhat gio hang trong Database.
             $this->service->change(
                 (int) $userId,
                 $id,
@@ -142,7 +129,6 @@ final class CartController
                 $action
             );
 
-            // Chuyen huong ve gio hang.
             return Http::redirect('/cart');
 
         } catch (
@@ -151,7 +137,6 @@ final class CartController
             OverflowException $error
         ) {
 
-            // Hien thi thong bao loi.
             return $this->page(
                 $error->getMessage()
             );
@@ -166,23 +151,34 @@ final class CartController
         ?string $error = null
     ): ResponseInterface {
 
-        // Kiem tra dang nhap.
         $userId = Auth::userId();
 
+        // CHUA DANG NHAP:
+        // Van cho phep xem giao dien gio hang.
         if ($userId === null) {
 
-            return Http::redirect('/login');
+            return Http::view(
+                'cart/index',
+                [
+                    'pageTitle' => 'Giỏ hàng - CT TECH STORE',
+                    'items' => [],
+                    'total' => '0.00',
+                    'error' => $error,
+                    'canCheckout' => false,
+                    'isLoggedIn' => false,
+                ],
+                200
+            );
         }
 
-        // Lay danh sach san pham trong gio.
+        // DA DANG NHAP:
+        // Lay gio hang cua nguoi dung tu Database.
         $items = $this->cart->activeItems(
             (int) $userId
         );
 
-        // Tinh tong tien va dieu kien thanh toan.
-        $summary = CartService::summary(
-            $items
-        );
+        // Tinh tong tien.
+        $summary = CartService::summary($items);
 
         // Truyen du lieu sang View.
         $data = [
@@ -195,9 +191,10 @@ final class CartController
             'total' => $summary['total'],
 
             'canCheckout' => $summary['canCheckout'],
+
+            'isLoggedIn' => true,
         ];
 
-        // Tra ve giao dien theo chuan PSR-7.
         return Http::view(
             'cart/index',
             $data,
