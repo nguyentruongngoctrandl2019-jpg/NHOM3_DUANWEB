@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Database;
 use PDO;
 
 final class Order
@@ -30,7 +31,9 @@ final class Order
 
     public function findOwned(string $publicId, int $userId): ?array
     {
-        $query = $this->db->prepare('SELECT * FROM orders WHERE public_id = ? AND user_id = ?');
+        $query = $this->db->prepare(
+            'SELECT * FROM orders WHERE public_id = ? AND user_id = ?'
+        );
         $query->execute([$publicId, $userId]);
 
         return $query->fetch() ?: null;
@@ -38,7 +41,10 @@ final class Order
 
     public function list(?int $userId = null): array
     {
-        $sql = 'SELECT id, public_id, status, recipient_name, grand_total, created_at FROM orders';
+        $sql = 'SELECT id, public_id, status, recipient_name,
+                       grand_total, grand_total AS total, created_at
+                FROM orders';
+
         $query = $this->db->prepare(
             $sql . ($userId === null ? '' : ' WHERE user_id = ?') . ' ORDER BY id DESC'
         );
@@ -83,6 +89,25 @@ final class Order
              VALUES (?, ?, ?, ?, ?)'
         );
         $query->execute([$id, $product['id'], $product['name'], $quantity, $product['price']]);
+    }
+
+    public function cancelPendingForUser(string $publicId, int $userId): bool
+    {
+        return Database::transaction($this->db, function () use ($publicId, $userId): bool {
+            $query = $this->db->prepare(
+                "UPDATE orders SET status = 'cancelled'
+                 WHERE public_id = ? AND user_id = ? AND status = 'pending'"
+            );
+            $query->execute([$publicId, $userId]);
+
+            if ($query->rowCount() !== 1) {
+                return false;
+            }
+
+            $this->restoreStock($publicId);
+
+            return true;
+        });
     }
 
     public function transition(string $publicId, string $old, string $new): bool

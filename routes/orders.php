@@ -2,34 +2,43 @@
 
 declare(strict_types=1);
 
-return [];
+use App\Controllers\AdminOrderController;
+use App\Controllers\OrderController;
+
 return [
     [
         'name' => 'orders.index',
         'method' => 'GET',
         'path' => '/orders',
-        'handler' => [App\Controllers\OrderController::class, 'index'],
+        'handler' => [OrderController::class, 'index'],
         'access' => 'login',
     ],
     [
         'name' => 'orders.show',
         'method' => 'GET',
         'path' => '/orders/{publicId}',
-        'handler' => [App\Controllers\OrderController::class, 'show'],
+        'handler' => [OrderController::class, 'show'],
+        'access' => 'login',
+    ],
+    [
+        'name' => 'orders.cancel',
+        'method' => 'POST',
+        'path' => '/orders/{publicId}/cancel',
+        'handler' => [OrderController::class, 'cancel'],
         'access' => 'login',
     ],
     [
         'name' => 'admin.orders',
         'method' => 'GET',
         'path' => '/admin/orders',
-        'handler' => [App\Controllers\AdminOrderController::class, 'index'],
+        'handler' => [AdminOrderController::class, 'index'],
         'access' => 'orders.manage',
     ],
     [
         'name' => 'admin.orders.status',
         'method' => 'POST',
         'path' => '/admin/orders/{publicId}/status',
-        'handler' => [App\Controllers\AdminOrderController::class, 'status'],
+        'handler' => [AdminOrderController::class, 'status'],
         'access' => 'orders.manage',
     ],
 ];

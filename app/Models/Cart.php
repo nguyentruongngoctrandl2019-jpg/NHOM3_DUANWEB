@@ -21,11 +21,11 @@ final class Cart
         }
 
         $create = $this->db->prepare(
-            'INSERT INTO carts (user_id) VALUES (?) ON DUPLICATE KEY UPDATE user_id=user_id'
+            'INSERT INTO carts (user_id) VALUES (?) ON DUPLICATE KEY UPDATE user_id = user_id'
         );
         $create->execute([$userId]);
 
-        $lock = $this->db->prepare('SELECT id FROM carts WHERE user_id=? FOR UPDATE');
+        $lock = $this->db->prepare('SELECT id FROM carts WHERE user_id = ? FOR UPDATE');
         $lock->execute([$userId]);
 
         return (int) $lock->fetchColumn();
@@ -34,13 +34,16 @@ final class Cart
     public function activeItems(int $userId): array
     {
         $query = $this->db->prepare(
-            'SELECT ci.product_id, ci.quantity, p.name, p.price,
-                COALESCE(i.quantity,0) AS stock,
-                (p.is_active=1 AND p.deleted_at IS NULL AND c.deleted_at IS NULL) AS available
-             FROM carts b JOIN cart_items ci ON ci.cart_id=b.id AND ci.deleted_at IS NULL
-             JOIN products p ON p.id=ci.product_id JOIN categories c ON c.id=p.category_id
-             LEFT JOIN inventory i ON i.product_id=p.id
-             WHERE b.user_id=? ORDER BY ci.product_id'
+            'SELECT p.*, ci.product_id, ci.quantity,
+                COALESCE(i.quantity, 0) AS stock,
+                (p.is_active = 1 AND p.deleted_at IS NULL AND c.deleted_at IS NULL) AS available
+             FROM carts b
+             JOIN cart_items ci ON ci.cart_id = b.id AND ci.deleted_at IS NULL
+             JOIN products p ON p.id = ci.product_id
+             JOIN categories c ON c.id = p.category_id
+             LEFT JOIN inventory i ON i.product_id = p.id
+             WHERE b.user_id = ?
+             ORDER BY ci.product_id'
         );
         $query->execute([$userId]);
 
@@ -51,7 +54,7 @@ final class Cart
     {
         $query = $this->db->prepare(
             'SELECT quantity FROM cart_items
-             WHERE cart_id=? AND product_id=? AND deleted_at IS NULL FOR UPDATE'
+             WHERE cart_id = ? AND product_id = ? AND deleted_at IS NULL FOR UPDATE'
         );
         $query->execute([$cartId, $productId]);
         $quantity = $query->fetchColumn();
@@ -62,8 +65,8 @@ final class Cart
     public function save(int $cartId, int $productId, int $quantity): void
     {
         $query = $this->db->prepare(
-            'INSERT INTO cart_items (cart_id,product_id,quantity) VALUES (?,?,?)
-             ON DUPLICATE KEY UPDATE quantity=?, deleted_at=NULL'
+            'INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE quantity = ?, deleted_at = NULL'
         );
         $query->execute([$cartId, $productId, $quantity, $quantity]);
     }
@@ -71,8 +74,8 @@ final class Cart
     public function remove(int $cartId, int $productId): void
     {
         $query = $this->db->prepare(
-            'UPDATE cart_items SET deleted_at=CURRENT_TIMESTAMP
-             WHERE cart_id=? AND product_id=? AND deleted_at IS NULL'
+            'UPDATE cart_items SET deleted_at = CURRENT_TIMESTAMP
+             WHERE cart_id = ? AND product_id = ? AND deleted_at IS NULL'
         );
         $query->execute([$cartId, $productId]);
     }
@@ -80,7 +83,8 @@ final class Cart
     public function clear(int $cartId): void
     {
         $query = $this->db->prepare(
-            'UPDATE cart_items SET deleted_at=CURRENT_TIMESTAMP WHERE cart_id=? AND deleted_at IS NULL'
+            'UPDATE cart_items SET deleted_at = CURRENT_TIMESTAMP
+             WHERE cart_id = ? AND deleted_at IS NULL'
         );
         $query->execute([$cartId]);
     }

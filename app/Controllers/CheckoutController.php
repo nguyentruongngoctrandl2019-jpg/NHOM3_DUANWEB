@@ -61,6 +61,8 @@ final class CheckoutController
 
         try {
             $publicId = $this->service->place(Auth::userId(), $token, $contact);
+            $_SESSION['checkout_completed_order'] = $publicId;
+
             return Http::redirect('/orders/' . $publicId);
         } catch (DomainException | InvalidArgumentException $error) {
             return $this->page($token, $contact, $error->getMessage(), 409);
