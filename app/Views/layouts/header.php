@@ -1,456 +1,807 @@
-<header class="site-header">
-    <!-- THANH THONG TIN -->
-    <div class="header-top">
-        <div class="container-custom flex justify-between flex-wrap gap-2">
-            <span>CT TECH STORE - Mua sắm công nghệ trực tuyến</span>
-            <span>Giao hàng toàn quốc | Hỗ trợ bảo hành</span>
-        </div>
-    </div>
+<?php
 
-    <!-- HEADER CHINH -->
-    <div class="header-main">
-        <div class="container-custom header-inner">
-            <!-- LOGO -->
-            <a href="/" class="logo">CT TECH STORE</a>
+declare(strict_types=1);
 
-            <!-- TIM KIEM -->
-            <form id="header-product-search" action="/products" method="GET" class="search-box">
-                <input type="search" name="search" placeholder="Bạn muốn tìm sản phẩm gì?"
-                    aria-label="Tìm kiếm sản phẩm" aria-controls="header-search-panel" autocomplete="off">
+use App\Support\Auth;
 
-                <button type="submit" aria-label="Tìm kiếm">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        aria-hidden="true">
-                        <circle cx="10.5" cy="10.5" r="7" />
-                        <path d="m16 16 5 5" />
-                    </svg>
-                </button>
+// ==========================================
+// 1. KHOI TAO HEADER
+// ==========================================
 
-                <div id="header-search-panel" class="header-search-panel" hidden>
-                    <div class="header-search-categories" role="group" aria-label="Danh mục sản phẩm">
-                        <button type="button" data-category="dien-thoai" aria-pressed="false">Điện thoại</button>
-                        <button type="button" data-category="laptop" aria-pressed="false">Laptop</button>
-                        <button type="button" data-category="tai-nghe" aria-pressed="false">Tai nghe</button>
-                        <button type="button" data-category="man-hinh" aria-pressed="false">Màn hình</button>
-                        <button type="button" data-category="ban-phim" aria-pressed="false">Bàn phím</button>
-                        <button type="button" data-category="phu-kien" aria-pressed="false">Phụ kiện</button>
-                    </div>
+// Ngan header goi lap nhieu lan.
+if (defined('CT_HEADER_RENDERED')) {
+    return;
+}
 
-                    <p class="header-search-status" role="status"></p>
-                    <div class="header-search-results"></div>
-                </div>
-            </form>
+define('CT_HEADER_RENDERED', true);
 
-            <!-- TAI KHOAN VA GIO HANG -->
-            <div class="header-actions">
-                <details class="ct-header-account">
-                    <summary>
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.8" aria-hidden="true">
-                            <circle cx="12" cy="7" r="4" />
-                            <path d="M4 22v-3a8 8 0 0 1 16 0v3" />
-                        </svg>
-                        <span>Tài khoản</span>
-                    </summary>
+// Ham xu ly chuoi an toan.
+$headerEscape = static function ($value): string {
 
-                    <div class="ct-header-account-menu">
-                        <?php if (\App\Support\Auth::userId() === null): ?>
-                            <a href="/login">Đăng nhập</a>
-                            <a href="/register">Đăng ký</a>
-                        <?php else: ?>
-                            <a href="/orders">Đơn hàng của tôi</a>
+    return htmlspecialchars(
+        (string) $value,
+        ENT_QUOTES,
+        'UTF-8'
+    );
 
-                            <form action="/logout" method="post">
-                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(
-                                    \App\Support\Csrf::token(),
-                                    ENT_QUOTES | ENT_SUBSTITUTE,
-                                    'UTF-8'
-                                ) ?>">
-                                <button type="submit">Đăng xuất</button>
-                            </form>
-                        <?php endif; ?>
-                    </div>
-                </details>
+};
 
-                <a href="/cart">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        aria-hidden="true">
-                        <path d="M2 3h3l3 12h11l3-9H6" />
-                        <circle cx="9" cy="20" r="1.5" />
-                        <circle cx="19" cy="20" r="1.5" />
-                    </svg>
-                    <span>Giỏ hàng</span>
-                </a>
-            </div>
-        </div>
-    </div>
+// Lay duong dan hien tai.
+$headerCurrentPath = parse_url(
+    $_SERVER['REQUEST_URI'] ?? '/',
+    PHP_URL_PATH
+) ?: '/';
 
-    <!-- MENU DIEU HUONG -->
-    <nav class="navigation">
-        <div class="container-custom">
-            <ul>
-                <li><a href="/">Trang chủ</a></li>
-                <li><a href="/products">Tất cả sản phẩm</a></li>
-                <li><a href="/products?category=dien-thoai">Điện thoại</a></li>
-                <li><a href="/products?category=laptop">Laptop</a></li>
-                <li><a href="/products?category=man-hinh">Màn hình</a></li>
-                <li><a href="/products?category=tai-nghe">Tai nghe</a></li>
-                <li><a href="/products?category=ban-phim">Bàn phím</a></li>
-                <li><a href="/products?category=phu-kien">Phụ kiện</a></li>
-            </ul>
-        </div>
-    </nav>
-</header>
+// Lay tu khoa tim kiem.
+$headerKeyword = $_GET['q'] ?? '';
+
+if (!is_string($headerKeyword)) {
+    $headerKeyword = '';
+}
+
+// Lay danh muc dang chon.
+$headerCategory = $_GET['category_id'] ?? '';
+
+if (!is_scalar($headerCategory)) {
+    $headerCategory = '';
+}
+
+// Kiem tra dang nhap.
+$headerLoggedIn = false;
+
+if (class_exists(Auth::class)) {
+
+    $headerLoggedIn = Auth::userId() !== null;
+
+}
+
+// ==========================================
+// 2. DANH MUC MENU
+// ==========================================
+
+$headerMenus = [
+
+    [
+        'name' => 'Trang chủ',
+        'url' => '/',
+        'category' => '',
+    ],
+
+    [
+        'name' => 'Tất cả sản phẩm',
+        'url' => '/products',
+        'category' => '',
+    ],
+
+    [
+        'name' => 'Điện thoại',
+        'url' => '/products?category_id=1',
+        'category' => '1',
+    ],
+
+    [
+        'name' => 'Laptop',
+        'url' => '/products?category_id=2',
+        'category' => '2',
+    ],
+
+    [
+        'name' => 'Tivi',
+        'url' => '/products?category_id=3',
+        'category' => '3',
+    ],
+
+    [
+        'name' => 'Tủ lạnh',
+        'url' => '/products?category_id=4',
+        'category' => '4',
+    ],
+
+    [
+        'name' => 'Máy giặt',
+        'url' => '/products?category_id=5',
+        'category' => '5',
+    ],
+
+];
+
+?>
 
 <style>
-    .ct-header-account {
-        position: relative;
+
+    /* ======================================
+       1. HEADER TONG THE
+    ====================================== */
+
+    .ct-site-header,
+    .ct-site-header * {
+        box-sizing: border-box;
     }
 
-    .ct-header-account>summary {
+    .ct-site-header {
+        width: 100%;
+        font-family: 'Be Vietnam Pro', Arial, sans-serif !important;
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .ct-header-container {
+        width: 100%;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .ct-site-header a {
+        text-decoration: none;
+    }
+
+    /* ======================================
+       2. THANH THONG TIN PHIA TREN
+    ====================================== */
+
+    .ct-header-top {
+        background: #1e40af;
+        padding: 9px 0;
+    }
+
+    .ct-header-top-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+
+        color: #e0e7ff;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .ct-header-top-right {
         display: flex;
         align-items: center;
-        gap: 8px;
-        color: inherit;
-        font-weight: 700;
+        gap: 15px;
+    }
+
+    /* ======================================
+       3. HEADER CHINH
+    ====================================== */
+
+    .ct-header-main {
+        background: #2563eb;
+    }
+
+    .ct-header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 30px;
+
+        padding-top: 25px;
+        padding-bottom: 25px;
+    }
+
+    /* ======================================
+       4. LOGO
+    ====================================== */
+
+    .ct-header-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        color: #ffffff !important;
+
+        font-size: 25px;
+        font-weight: 800;
+
+        letter-spacing: -0.8px;
+        white-space: nowrap;
+
+        transition: color .25s ease;
+    }
+
+    .ct-header-logo:hover {
+        color: #bfdbfe !important;
+    }
+
+    .ct-header-logo-icon {
+        width: 38px;
+        height: 38px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 9px;
+
+        background: rgba(255,255,255,.15);
+    }
+
+    .ct-header-logo-icon svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    /* ======================================
+       5. THANH TIM KIEM
+    ====================================== */
+
+    .ct-header-search {
+        display: flex;
+        flex: 1;
+
+        width: 100%;
+        max-width: 650px;
+
+        background: #ffffff;
+
+        border: 1px solid transparent;
+        border-radius: 10px;
+
+        overflow: hidden;
+
+        transition: box-shadow .25s ease,
+                    border-color .25s ease;
+    }
+
+    .ct-header-search:focus-within {
+        border-color: #93c5fd;
+
+        box-shadow:
+            0 0 0 4px rgba(255,255,255,.15);
+    }
+
+    .ct-header-search input {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+
+        padding: 14px 18px;
+
+        font-size: 14px;
+        font-weight: 400;
+
+        color: #334155;
+        background: #ffffff;
+
+        outline: none;
+        border: none;
+    }
+
+    .ct-header-search input::placeholder {
+        color: #94a3b8;
+    }
+
+    .ct-header-search button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        padding: 12px 20px;
+
+        background: #1e40af;
+        color: #ffffff;
+
+        border: none;
         cursor: pointer;
+
+        transition: background .25s ease;
+    }
+
+    .ct-header-search button:hover {
+        background: #172554;
+    }
+
+    .ct-header-search button svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* ======================================
+       6. TAI KHOAN VA GIO HANG
+    ====================================== */
+
+    .ct-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ct-header-action {
+        display: flex;
+        align-items: center;
+
+        gap: 8px;
+        padding: 11px 12px;
+
+        border-radius: 8px;
+
+        color: #ffffff !important;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        white-space: nowrap;
+
+        transition: background .25s ease,
+                    color .25s ease;
+    }
+
+    .ct-header-action:hover {
+        background: rgba(255,255,255,.15);
+        color: #ffffff !important;
+    }
+
+    .ct-header-action svg {
+        width: 25px;
+        height: 25px;
+
+        flex-shrink: 0;
+
+        transition: transform .25s ease;
+    }
+
+    .ct-header-action:hover svg {
+        transform: translateY(-2px);
+    }
+
+    /* ======================================
+       7. MENU DIEU HUONG
+    ====================================== */
+
+    .ct-header-navigation {
+        background: #ffffff;
+
+        border-bottom: 1px solid #e2e8f0;
+
+        box-shadow:
+            0 3px 10px rgba(15,23,42,.04);
+    }
+
+    .ct-header-navigation ul {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 8px;
+
+        padding: 0;
+        margin: 0;
+
         list-style: none;
     }
 
-    .ct-header-account>summary::-webkit-details-marker {
-        display: none;
+    .ct-header-navigation li {
+        flex-shrink: 0;
+        margin: 0;
+        padding: 0;
     }
 
-    .ct-header-account-menu {
-        position: absolute;
-        top: calc(100% + 10px);
-        left: 0;
-        z-index: 110;
-        min-width: 185px;
-        padding: 6px;
-        border: 1px solid #dbe5f2;
-        border-radius: 10px;
-        background: #fff;
-        box-shadow: 0 12px 24px #17264126;
-    }
-
-    .header-actions .ct-header-account-menu a,
-    .header-actions .ct-header-account-menu button {
-        display: block;
-        box-sizing: border-box;
-        width: 100%;
-        padding: 10px 12px;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: #172641;
-        font: inherit;
-        text-align: left;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .header-actions .ct-header-account-menu a:hover,
-    .header-actions .ct-header-account-menu button:hover,
-    .header-actions .ct-header-account-menu a:focus-visible,
-    .header-actions .ct-header-account-menu button:focus-visible {
-        background: #eff6ff;
-        color: #1d4ed8;
-    }
-
-    #header-product-search {
+    .ct-header-navigation a {
         position: relative;
-        overflow: visible;
-        min-width: 0;
+        display: block;
+
+        padding: 17px 16px;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        color: #334155 !important;
+        background: transparent !important;
+
+        white-space: nowrap;
+
+        transition: color .25s ease,
+                    background .25s ease;
     }
 
-    #header-product-search>input {
-        border-radius: 8px 0 0 8px;
+    /* ======================================
+       8. MAU RE CHUOT MENU
+    ====================================== */
+
+    .ct-header-navigation a:hover,
+    .ct-header-navigation a:focus-visible,
+    .ct-header-navigation a.is-active {
+        color: #2563eb !important;
+        background: #eff6ff !important;
     }
 
-    #header-product-search>button {
-        border-radius: 0 8px 8px 0;
-    }
+    /* GACH CHAN MENU */
 
-    #header-search-panel[hidden] {
-        display: none;
-    }
+    .ct-header-navigation a::after {
+        content: "";
 
-    #header-search-panel {
         position: absolute;
-        z-index: 100;
-        top: calc(100% + 8px);
-        left: 0;
-        right: 0;
-        max-height: min(60vh, 520px);
-        overflow: auto;
-        padding: 12px;
-        border: 1px solid #dbe3ef;
-        border-radius: 14px;
-        background: #fff;
-        color: #15213b;
-        box-shadow: 0 12px 28px #15213b25;
+
+        bottom: 0;
+        left: 50%;
+
+        width: 0;
+        height: 3px;
+
+        background: #2563eb;
+
+        border-radius: 4px 4px 0 0;
+
+        transform: translateX(-50%);
+
+        transition: width .25s ease;
     }
 
-    .header-search-categories {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 12px;
+    .ct-header-navigation a:hover::after,
+    .ct-header-navigation a:focus-visible::after,
+    .ct-header-navigation a.is-active::after {
+        width: 80%;
     }
 
-    #header-search-panel .header-search-categories button {
-        padding: 6px 10px;
-        border: 1px solid #dbe3ef;
-        border-radius: 999px;
-        background: #eff6ff;
-        color: #1e40af;
-        font-size: 13px;
-        cursor: pointer;
+    /* ======================================
+       9. TABLET
+    ====================================== */
+
+    @media (max-width: 1024px) {
+
+        .ct-header-inner {
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .ct-header-search {
+            order: 3;
+            flex-basis: 100%;
+            max-width: 100%;
+        }
+
+        .ct-header-navigation ul {
+            overflow-x: auto;
+            justify-content: flex-start;
+        }
+
+        .ct-header-navigation a {
+            padding: 15px 14px;
+            font-size: 13px;
+        }
+
+        .ct-header-logo {
+            font-size: 23px;
+        }
+
     }
 
-    #header-search-panel .header-search-categories button[aria-pressed="true"] {
-        background: #235de0;
-        color: #fff;
+    /* ======================================
+       10. DIEN THOAI
+    ====================================== */
+
+    @media (max-width: 640px) {
+
+        .ct-header-container {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .ct-header-top {
+            padding: 7px 0;
+        }
+
+        .ct-header-top-inner {
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .ct-header-top-right {
+            display: none;
+        }
+
+        .ct-header-inner {
+            gap: 12px;
+
+            padding-top: 15px;
+            padding-bottom: 15px;
+        }
+
+        .ct-header-logo {
+            font-size: 19px;
+            gap: 7px;
+        }
+
+        .ct-header-logo-icon {
+            display: none;
+        }
+
+        .ct-header-actions {
+            gap: 4px;
+        }
+
+        .ct-header-action {
+            font-size: 11px;
+            padding: 7px;
+            gap: 5px;
+        }
+
+        .ct-header-action svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .ct-header-search input {
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .ct-header-search button {
+            padding: 10px 16px;
+        }
+
+        .ct-header-navigation ul {
+            overflow-x: auto;
+            gap: 0;
+        }
+
+        .ct-header-navigation a {
+            padding: 13px 14px;
+            font-size: 12px;
+        }
+
     }
 
-    .header-search-status {
-        margin: 0 0 8px;
-        color: #52627a;
-        font-size: 13px;
+    @media (max-width: 380px) {
+
+        .ct-header-action span {
+            display: none;
+        }
+
     }
 
-    #header-search-panel .header-search-result {
-        display: grid;
-        grid-template-columns: 56px minmax(0, 1fr);
-        align-items: center;
-        gap: 10px;
-        padding: 8px;
-        border-radius: 8px;
-        color: #15213b;
-        text-decoration: none;
-    }
-
-    #header-search-panel .header-search-result:hover,
-    #header-search-panel .header-search-result:focus-visible {
-        background: #eff6ff;
-    }
-
-    .header-search-result img {
-        display: block;
-        width: 56px;
-        height: 56px;
-        object-fit: contain;
-    }
-
-    .header-search-result strong,
-    .header-search-result small {
-        display: block;
-        overflow-wrap: anywhere;
-    }
-
-    .header-search-result small {
-        margin-top: 3px;
-        color: #1e40af;
-    }
 </style>
 
-<script>
-    (() => {
-        const account = document.querySelector('.ct-header-account');
+<header class="ct-site-header">
 
-        if (account) {
-            document.addEventListener('pointerdown', (event) => {
-                if (!account.contains(event.target)) {
-                    account.open = false;
-                }
-            });
+    <!-- ==================================
+         THANH THONG TIN PHIA TREN
+    =================================== -->
 
-            account.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && account.open) {
-                    account.open = false;
-                    account.querySelector('summary').focus();
-                }
-            });
-        }
+    <div class="ct-header-top">
 
-        const form = document.getElementById('header-product-search');
-        if (!form) return;
+        <div class="ct-header-container ct-header-top-inner">
 
-        const input = form.querySelector('input[name="search"]');
-        const panel = form.querySelector('#header-search-panel');
-        const status = panel.querySelector('.header-search-status');
-        const results = panel.querySelector('.header-search-results');
-        const categoryButtons = [...panel.querySelectorAll('[data-category]')];
+            <span>
 
-        const currency = new Intl.NumberFormat('vi-VN', {
-            style: 'currency',
-            currency: 'VND',
-        });
+                CT TECH STORE - Mua sắm công nghệ trực tuyến
 
-        let timer;
-        let activeRequest;
+            </span>
 
-        function normalize(value) {
-            return value.toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .replace(/[-\s]+/g, ' ')
-                .trim();
-        }
+            <div class="ct-header-top-right">
 
-        function findCategory(value) {
-            const keyword = normalize(value);
+                <span>Giao hàng toàn quốc</span>
 
-            return categoryButtons.find((button) =>
-                normalize(button.textContent) === keyword
-                || normalize(button.dataset.category) === keyword
-            )?.dataset.category ?? '';
-        }
+                <span>|</span>
 
-        function closePanel() {
-            panel.hidden = true;
-            clearTimeout(timer);
-            activeRequest?.abort();
-        }
+                <span>Hỗ trợ bảo hành</span>
 
-        function renderProducts(products) {
-            const fragment = document.createDocumentFragment();
+            </div>
 
-            for (const product of products) {
-                const link = document.createElement('a');
-                link.className = 'header-search-result';
-                link.href = `/products/${encodeURIComponent(product.id)}`;
+        </div>
 
-                const image = document.createElement('img');
-                image.alt = '';
-                image.loading = 'lazy';
+    </div>
 
-                const imageUrl = new URL(product.image_url, window.location.origin);
-                if (imageUrl.protocol === 'https:' || imageUrl.protocol === 'http:') {
-                    image.src = imageUrl.href;
-                }
+    <!-- ==================================
+         HEADER CHINH
+    =================================== -->
 
-                image.addEventListener('error', () => {
-                    image.style.visibility = 'hidden';
-                }, { once: true });
+    <div class="ct-header-main">
 
-                const info = document.createElement('span');
-                const name = document.createElement('strong');
-                const price = document.createElement('small');
+        <div class="ct-header-container ct-header-inner">
 
-                name.textContent = product.name;
-                price.textContent = currency.format(product.price);
+            <!-- LOGO -->
 
-                info.append(name, price);
-                link.append(image, info);
-                fragment.append(link);
-            }
+            <a href="/" class="ct-header-logo">
 
-            results.replaceChildren(fragment);
-            status.textContent = products.length
-                ? `${products.length} sản phẩm gợi ý`
-                : 'Không tìm thấy sản phẩm có ảnh.';
-        }
+                <span class="ct-header-logo-icon">
 
-        async function loadProducts() {
-            activeRequest?.abort();
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
 
-            const request = new AbortController();
-            activeRequest = request;
+                        <rect
+                            x="2"
+                            y="3"
+                            width="20"
+                            height="14"
+                            rx="2"
+                        />
 
-            const value = input.value.trim();
-            const category = findCategory(value);
-            const params = new URLSearchParams({
-                suggest: '1',
-                category,
-                q: category ? '' : value,
-            });
+                        <path d="M8 21h8"/>
 
-            for (const button of categoryButtons) {
-                button.setAttribute('aria-pressed', String(button.dataset.category === category));
-            }
+                        <path d="M12 17v4"/>
 
-            results.replaceChildren();
-            status.textContent = 'Đang tải sản phẩm…';
+                    </svg>
 
-            try {
-                const response = await fetch(`/products?${params}`, {
-                    signal: request.signal,
-                    headers: { Accept: 'application/json' },
-                });
+                </span>
 
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
+                <span>CT TECH STORE</span>
 
-                const data = await response.json();
+            </a>
 
-                if (!Array.isArray(data.products)) {
-                    throw new Error('Dữ liệu gợi ý không hợp lệ');
-                }
+            <!-- TIM KIEM SAN PHAM -->
 
-                if (activeRequest === request && !request.signal.aborted) {
-                    renderProducts(data.products);
-                }
-            } catch {
-                if (!request.signal.aborted) {
-                    status.textContent = 'Chưa tải được sản phẩm gợi ý.';
-                }
-            }
-        }
+            <form
+                action="/products"
+                method="GET"
+                class="ct-header-search"
+            >
 
-        function openPanel() {
-            if (!panel.hidden) return;
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Bạn muốn tìm sản phẩm gì?"
+                    value="<?= $headerEscape($headerKeyword) ?>"
+                    aria-label="Tìm kiếm sản phẩm"
+                    autocomplete="off"
+                >
 
-            panel.hidden = false;
-            loadProducts();
-        }
+                <button
+                    type="submit"
+                    aria-label="Tìm kiếm"
+                >
 
-        input.addEventListener('focus', openPanel);
-        input.addEventListener('click', openPanel);
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    >
 
-        input.addEventListener('input', () => {
-            panel.hidden = false;
-            clearTimeout(timer);
-            activeRequest?.abort();
-            results.replaceChildren();
-            status.textContent = 'Đang tìm sản phẩm…';
-            timer = setTimeout(loadProducts, 220);
-        });
+                        <circle cx="11" cy="11" r="7"/>
 
-        for (const button of categoryButtons) {
-            button.addEventListener('click', () => {
-                clearTimeout(timer);
-                input.value = button.textContent.trim();
-                loadProducts();
-            });
-        }
+                        <path d="m20 20-4-4"/>
 
-        form.addEventListener('submit', (event) => {
-            const category = findCategory(input.value);
+                    </svg>
 
-            if (category) {
-                event.preventDefault();
-                window.location.assign(`/products?category=${encodeURIComponent(category)}`);
-            }
-        });
+                </button>
 
-        form.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !panel.hidden) {
-                event.preventDefault();
-                input.focus();
-                closePanel();
-            }
-        });
+            </form>
 
-        document.addEventListener('pointerdown', (event) => {
-            if (!form.contains(event.target)) closePanel();
-        });
+            <!-- TAI KHOAN VA GIO HANG -->
 
-        document.addEventListener('focusin', (event) => {
-            if (!form.contains(event.target)) closePanel();
-        });
-    })();
-</script>
+            <div class="ct-header-actions">
+
+                <!-- TAI KHOAN -->
+
+                <a
+                    href="<?= $headerLoggedIn ? '/orders' : '/login' ?>"
+                    class="ct-header-action"
+                    aria-label="Tài khoản"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                    >
+
+                        <circle cx="12" cy="7" r="4"/>
+
+                        <path d="M4 22v-3a8 8 0 0 1 16 0v3"/>
+
+                    </svg>
+
+                    <span>
+
+                        <?= $headerLoggedIn
+                            ? 'Đơn hàng'
+                            : 'Tài khoản' ?>
+
+                    </span>
+
+                </a>
+
+                <!-- GIO HANG -->
+
+                <a
+                    href="/cart"
+                    class="ct-header-action"
+                    aria-label="Giỏ hàng"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+
+                        <path d="M2 3h3l3 12h11l3-9H6"/>
+
+                        <circle cx="9" cy="20" r="1.5"/>
+
+                        <circle cx="19" cy="20" r="1.5"/>
+
+                    </svg>
+
+                    <span>Giỏ hàng</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ==================================
+         MENU DIEU HUONG
+    =================================== -->
+
+    <nav
+        class="ct-header-navigation"
+        aria-label="Menu chính"
+    >
+
+        <div class="ct-header-container">
+
+            <ul>
+
+                <?php foreach ($headerMenus as $headerMenu): ?>
+
+                    <?php
+
+                    $headerActive = false;
+
+                    if ($headerMenu['url'] === '/') {
+
+                        $headerActive =
+                            $headerCurrentPath === '/';
+
+                    } elseif ($headerMenu['url'] === '/products') {
+
+                        $headerActive =
+                            $headerCurrentPath === '/products'
+                            && (string) $headerCategory === '';
+
+                    } else {
+
+                        $headerActive =
+                            $headerCurrentPath === '/products'
+                            && (string) $headerCategory
+                                === $headerMenu['category'];
+
+                    }
+
+                    ?>
+
+                    <li>
+
+                        <a
+                            href="<?= $headerEscape($headerMenu['url']) ?>"
+
+                            class="<?= $headerActive ? 'is-active' : '' ?>"
+
+                            <?= $headerActive ? 'aria-current="page"' : '' ?>
+                        >
+
+                            <?= $headerEscape($headerMenu['name']) ?>
+
+                        </a>
+
+                    </li>
+
+                <?php endforeach; ?>
+
+            </ul>
+
+        </div>
+
+    </nav>
+
+</header>
