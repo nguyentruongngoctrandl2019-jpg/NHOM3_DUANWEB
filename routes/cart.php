@@ -10,7 +10,7 @@ return [
         'method' => 'GET',
         'path' => '/cart',
         'handler' => [CartController::class, 'index'],
-        'access' => 'login',
+        'access' => 'public',
     ],
     [
         'name' => 'cart.add',
