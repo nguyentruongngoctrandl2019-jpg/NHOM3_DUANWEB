@@ -1,6 +1,5 @@
 <?php
 
-<<<<<<< HEAD
 $title = 'Đăng nhập';
 
 $renderAccountForm = require __DIR__ . '/account-form.php';
@@ -10,7 +9,7 @@ $renderAccountForm(false, [
     'error' => $error ?? '',
     'success' => $success ?? false,
 ]);
-=======
+
 declare(strict_types=1);
 
 use App\Support\Csrf;
@@ -314,4 +313,3 @@ $csrfToken = $csrfToken ?? Csrf::token();
         });
     })();
 </script>
->>>>>>> 9f5a0ef371828568724e99c1e50dc64d4f5a0c0f

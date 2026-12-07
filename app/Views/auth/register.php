@@ -1,22 +1,25 @@
 <?php
 
-<<<<<<< HEAD
-$title = 'Đăng ký tài khoản';
+declare(strict_types=1);
 
-$renderAccountForm = require __DIR__ . '/account-form.php';
+$title = 'Đăng ký tài khoản - CT TECH STORE';
 
-$renderAccountForm(true, [
-    'name' => $name ?? '',
-    'email' => $email ?? '',
-    'error' => $error ?? '',
-]);
-=======
+$e = static fn(mixed $value): string =>
+    htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+$name = $name ?? '';
+$email = $email ?? '';
+$error = $error ?? '';
+$csrf = __DIR__ . '/../layouts/csrf.php';
+
+?>
+
 declare(strict_types=1);
 
 $title = 'Đăng ký tài khoản - CT TECH STORE';
 
 $e = $e ?? static fn($value): string =>
-    htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
 $name = $name ?? '';
 $email = $email ?? '';
@@ -429,4 +432,3 @@ $error = $error ?? '';
     })();
 
 </script>
->>>>>>> 9f5a0ef371828568724e99c1e50dc64d4f5a0c0f
