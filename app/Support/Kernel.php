@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Controllers\AdminManagementController;
+use App\Models\AdminManagement;
+use App\Controllers\AdminDashboardController;
 use App\Controllers\AdminOrderController;
 use App\Controllers\AdminProductController;
 use App\Controllers\AuthController;
@@ -92,13 +95,11 @@ final class Kernel
     ): ResponseInterface {
         try {
             $matched = $this->router->match($request);
-
         } catch (RouteNotFound $error) {
             return Http::error(
                 404,
                 'Không tìm thấy trang.'
             );
-
         } catch (MethodNotAllowed $error) {
             return Http::error(
                 405,
@@ -145,7 +146,7 @@ final class Kernel
             if (!is_string($access) || $access === '') {
                 throw new RuntimeException(
                     'Không tìm thấy quyền của Route: '
-                    . $routeName
+                        . $routeName
                 );
             }
 
@@ -207,7 +208,7 @@ final class Kernel
             if (!is_callable([$controller, $action])) {
                 throw new RuntimeException(
                     'Không tìm thấy phương thức: '
-                    . $class . '::' . $action
+                        . $class . '::' . $action
                 );
             }
 
@@ -225,7 +226,6 @@ final class Kernel
             }
 
             return $response;
-
         } catch (Throwable $error) {
             error_log(
                 'Kernel: ' . (string) $error
@@ -314,70 +314,78 @@ final class Kernel
         }
 
         return match ($class) {
-
+            // TONG QUAN QUAN TRI.
+            AdminDashboardController::class =>
+            new AdminDashboardController(
+                $this->db()
+            ),
             // DANG NHAP VA DANG KY.
             AuthController::class =>
-                new AuthController(
-                    new User($this->db())
-                ),
+            new AuthController(
+                new User($this->db())
+            ),
 
             // SAN PHAM.
             ProductController::class =>
-                new ProductController(
-                    new Product($this->db()),
-                    new Category($this->db())
-                ),
+            new ProductController(
+                new Product($this->db()),
+                new Category($this->db())
+            ),
 
             // GIO HANG.
             CartController::class =>
-                new CartController(
+            new CartController(
+                new Cart($this->db()),
+                new CartService(
+                    $this->db(),
                     new Cart($this->db()),
-                    new CartService(
-                        $this->db(),
-                        new Cart($this->db()),
-                        new CheckoutInventory(
-                            $this->db()
-                        )
-                    ),
-                    new Product($this->db())
+                    new CheckoutInventory(
+                        $this->db()
+                    )
                 ),
+                new Product($this->db())
+            ),
 
             // THANH TOAN.
             CheckoutController::class =>
-                new CheckoutController(
+            new CheckoutController(
+                new Cart($this->db()),
+                new CheckoutService(
+                    $this->db(),
                     new Cart($this->db()),
-                    new CheckoutService(
-                        $this->db(),
-                        new Cart($this->db()),
-                        new Order($this->db()),
-                        new CheckoutInventory(
-                            $this->db()
-                        )
+                    new Order($this->db()),
+                    new CheckoutInventory(
+                        $this->db()
                     )
-                ),
+                )
+            ),
 
             // DON HANG KHACH HANG.
             OrderController::class =>
-                new OrderController(
-                    new Order($this->db())
-                ),
+            new OrderController(
+                new Order($this->db())
+            ),
 
             // QUAN LY DON HANG.
             AdminOrderController::class =>
-                new AdminOrderController(
-                    new Order($this->db()),
-                    $this->db()
-                ),
+            new AdminOrderController(
+                new Order($this->db()),
+                $this->db()
+            ),
 
             // QUAN LY SAN PHAM.
             AdminProductController::class =>
-                new AdminProductController(
-                    new AdminProduct($this->db()),
-                    new Category($this->db())
-                ),
-
+            new AdminProductController(
+                new AdminProduct($this->db()),
+                new Category($this->db())
+            ),
+            // QUAN LY ADMIN
+            AdminManagementController::class =>
+            new AdminManagementController(
+                new AdminManagement($this->db())
+            ),
             default =>
-                $this->createDefaultController($class),
+            $this->createDefaultController($class),
         };
     }
 
@@ -395,7 +403,7 @@ final class Kernel
         if (
             $constructor !== null
             && $constructor
-                ->getNumberOfRequiredParameters() > 0
+            ->getNumberOfRequiredParameters() > 0
         ) {
             throw new RuntimeException(
                 'Controller cần Factory: ' . $class
@@ -435,7 +443,6 @@ final class Kernel
                 );
 
                 $allowed[] = $item['method'];
-
             } catch (
                 RouteNotFound |
                 MethodNotAllowed $error

@@ -6,6 +6,7 @@ use App\Controllers\AdminOrderController;
 use App\Controllers\OrderController;
 
 return [
+    // Khách hàng xem danh sách đơn hàng
     [
         'name' => 'orders.index',
         'method' => 'GET',
@@ -13,6 +14,8 @@ return [
         'handler' => [OrderController::class, 'index'],
         'access' => 'login',
     ],
+
+    // Khách hàng xem chi tiết đơn hàng
     [
         'name' => 'orders.show',
         'method' => 'GET',
@@ -20,6 +23,8 @@ return [
         'handler' => [OrderController::class, 'show'],
         'access' => 'login',
     ],
+
+    // Khách hàng hủy đơn hàng
     [
         'name' => 'orders.cancel',
         'method' => 'POST',
@@ -27,6 +32,8 @@ return [
         'handler' => [OrderController::class, 'cancel'],
         'access' => 'login',
     ],
+
+    // Admin xem danh sách đơn hàng
     [
         'name' => 'admin.orders',
         'method' => 'GET',
@@ -34,6 +41,8 @@ return [
         'handler' => [AdminOrderController::class, 'index'],
         'access' => 'orders.manage',
     ],
+
+    // Admin cập nhật trạng thái đơn hàng
     [
         'name' => 'admin.orders.status',
         'method' => 'POST',

@@ -6,7 +6,6 @@ namespace App\Controllers;
 
 use App\Models\AdminProduct;
 use App\Models\Category;
-
 use App\Support\Auth;
 use App\Support\Http;
 use App\Support\Input;
@@ -22,29 +21,22 @@ use Psr\Http\Message\ResponseInterface;
 
 final class AdminProductController
 {
-    // ==========================================
-    // 1. KHOI TAO CONTROLLER
-    // ==========================================
-
     public function __construct(
         private AdminProduct $products,
         private Category $categories
     ) {
     }
 
-    // ==========================================
-    // 2. KIEM TRA QUYEN QUAN TRI
-    // ==========================================
-
+    /**
+     * Kiểm tra quyền quản lý sản phẩm.
+     */
     private function authorize(): ?ResponseInterface
     {
         if (Auth::userId() === null) {
-
             return Http::redirect('/login');
         }
 
         if (!Auth::can('products.manage')) {
-
             return Http::error(
                 403,
                 'Bạn không có quyền quản lý sản phẩm.'
@@ -54,15 +46,13 @@ final class AdminProductController
         return null;
     }
 
-    // ==========================================
-    // 3. DANH SACH SAN PHAM
-    // ==========================================
-
+    /**
+     * Danh sách sản phẩm.
+     */
     public function index(
         ServerRequestInterface $request,
         array $params = []
     ): ResponseInterface {
-
         $denied = $this->authorize();
 
         if ($denied !== null) {
@@ -70,14 +60,12 @@ final class AdminProductController
         }
 
         $query = $request->getQueryParams();
-
         $keyword = $query['q'] ?? '';
 
         if (!is_string($keyword)) {
-
             return Http::error(
                 400,
-                'Từ khóa không hợp lệ.'
+                'Từ khóa tìm kiếm không hợp lệ.'
             );
         }
 
@@ -87,89 +75,63 @@ final class AdminProductController
             'admin/products/index',
             [
                 'pageTitle' => 'Quản lý sản phẩm',
-
-                'products' =>
-                    $this->products->all($keyword),
-
+                'products' => $this->products->all($keyword),
                 'keyword' => $keyword,
             ]
         );
     }
 
-    // ==========================================
-    // 4. HIEN THI FORM THEM SAN PHAM
-    // ==========================================
-
+    /**
+     * Hiển thị form thêm sản phẩm.
+     */
     public function create(
         ServerRequestInterface $request,
         array $params = []
     ): ResponseInterface {
-
         $denied = $this->authorize();
 
         if ($denied !== null) {
             return $denied;
         }
 
-        // Ho tro route POST cu cua nhom.
         if ($request->getMethod() === 'POST') {
-
-            return $this->store(
-                $request,
-                $params
-            );
+            return $this->store($request, $params);
         }
 
-        return $this->renderForm(
-            null,
-            []
-        );
+        return $this->renderForm(null, []);
     }
 
-    // ==========================================
-    // 5. LUU SAN PHAM MOI
-    // ==========================================
-
+    /**
+     * Lưu sản phẩm mới.
+     */
     public function store(
         ServerRequestInterface $request,
         array $params = []
     ): ResponseInterface {
-
         $denied = $this->authorize();
 
         if ($denied !== null) {
             return $denied;
         }
 
-        return $this->saveProduct(
-            $request,
-            null,
-            []
-        );
+        return $this->saveProduct($request, null, []);
     }
 
-    // ==========================================
-    // 6. HIEN THI FORM CHINH SUA
-    // ==========================================
-
+    /**
+     * Hiển thị form chỉnh sửa sản phẩm.
+     */
     public function edit(
         ServerRequestInterface $request,
         array $params = []
     ): ResponseInterface {
-
         $denied = $this->authorize();
 
         if ($denied !== null) {
             return $denied;
         }
 
-        // Ho tro route POST cu cua nhom.
         if ($request->getMethod() === 'POST') {
-
-            return $this->update(
-                $request,
-                $params
-            );
+            return $this->update($request, $params);
         }
 
         $id = $this->getId($params);
@@ -184,21 +146,16 @@ final class AdminProductController
             return $this->notFound();
         }
 
-        return $this->renderForm(
-            $id,
-            $product
-        );
+        return $this->renderForm($id, $product);
     }
 
-    // ==========================================
-    // 7. CAP NHAT SAN PHAM
-    // ==========================================
-
+    /**
+     * Cập nhật sản phẩm.
+     */
     public function update(
         ServerRequestInterface $request,
         array $params = []
     ): ResponseInterface {
-
         $denied = $this->authorize();
 
         if ($denied !== null) {
@@ -224,15 +181,13 @@ final class AdminProductController
         );
     }
 
-    // ==========================================
-    // 8. NGUNG KINH DOANH SAN PHAM
-    // ==========================================
-
+    /**
+     * Ngừng kinh doanh sản phẩm.
+     */
     public function disable(
         ServerRequestInterface $request,
         array $params = []
     ): ResponseInterface {
-
         $denied = $this->authorize();
 
         if ($denied !== null) {
@@ -242,8 +197,8 @@ final class AdminProductController
         $id = $this->getId($params);
 
         if (
-            $id === null
-            || $this->products->find($id) === null
+            $id === null ||
+            $this->products->find($id) === null
         ) {
             return $this->notFound();
         }
@@ -253,20 +208,16 @@ final class AdminProductController
             (int) Auth::userId()
         );
 
-        return Http::redirect(
-            '/admin/products'
-        );
+        return Http::redirect('/admin/products');
     }
 
-    // ==========================================
-    // 9. DIEU CHINH TON KHO
-    // ==========================================
-
+    /**
+     * Điều chỉnh tồn kho.
+     */
     public function adjustStock(
         ServerRequestInterface $request,
         array $params = []
     ): ResponseInterface {
-
         $denied = $this->authorize();
 
         if ($denied !== null) {
@@ -293,12 +244,7 @@ final class AdminProductController
         );
 
         try {
-
-            if (
-                $change === false
-                || $change === 0
-            ) {
-
+            if ($change === false || $change === 0) {
                 throw new InvalidArgumentException(
                     'Số lượng điều chỉnh không hợp lệ.'
                 );
@@ -313,13 +259,11 @@ final class AdminProductController
             return Http::redirect(
                 '/admin/products/' . $id . '/edit'
             );
-
         } catch (
             DomainException |
             InvalidArgumentException |
             OverflowException $error
         ) {
-
             return $this->renderForm(
                 $id,
                 $this->products->find($id) ?? $product,
@@ -329,16 +273,14 @@ final class AdminProductController
         }
     }
 
-    // ==========================================
-    // 10. XU LY LUU SAN PHAM
-    // ==========================================
-
+    /**
+     * Xử lý lưu sản phẩm.
+     */
     private function saveProduct(
         ServerRequestInterface $request,
         ?int $id,
         array $product
     ): ResponseInterface {
-
         $form = Input::form($request);
 
         $fields = [
@@ -356,9 +298,7 @@ final class AdminProductController
         $data = [];
 
         foreach ($fields as $field) {
-
             if (array_key_exists($field, $form)) {
-
                 $data[$field] = Input::text(
                     $form,
                     $field
@@ -389,22 +329,16 @@ final class AdminProductController
             $data['is_active'] ?? '0';
 
         if ($id === null) {
-
-            $data['stock'] =
-                $data['stock'] ?? '0';
+            $data['stock'] = $data['stock'] ?? '0';
         }
 
         try {
-
-            // Kiem tra danh muc.
+            // Kiểm tra danh mục.
             $categories = $this->categories->all();
 
             $categoryIds = array_map(
                 'intval',
-                array_column(
-                    $categories,
-                    'id'
-                )
+                array_column($categories, 'id')
             );
 
             $categoryId = Input::positive(
@@ -412,77 +346,65 @@ final class AdminProductController
             );
 
             if (
-                $categoryId === null
-                || !in_array(
-                    $categoryId,
-                    $categoryIds,
-                    true
-                )
+                $categoryId === null ||
+                !in_array($categoryId, $categoryIds, true)
             ) {
-
                 throw new InvalidArgumentException(
                     'Danh mục sản phẩm không hợp lệ.'
                 );
             }
 
-            // Kiem tra SKU.
+            // Kiểm tra SKU.
             if (!preg_match(
                 '/\A[A-Z0-9][A-Z0-9_-]{0,39}\z/',
                 $data['sku']
             )) {
-
                 throw new InvalidArgumentException(
                     'Mã SKU không hợp lệ.'
                 );
             }
 
-            // Kiem tra ten san pham.
+            // Kiểm tra tên.
             if (
-                $data['name'] === ''
-                || preg_match(
+                $data['name'] === '' ||
+                preg_match(
                     '/\A.{1,160}\z/us',
                     $data['name']
                 ) !== 1
             ) {
-
                 throw new InvalidArgumentException(
                     'Tên sản phẩm phải từ 1 đến 160 ký tự.'
                 );
             }
 
-            // Kiem tra mo ta.
-            if (preg_match(
+            // Kiểm tra mô tả.
+            if (!preg_match(
                 '/\A.{0,3000}\z/us',
                 $data['description']
-            ) !== 1) {
-
+            )) {
                 throw new InvalidArgumentException(
                     'Mô tả không được vượt quá 3000 ký tự.'
                 );
             }
 
-            // Kiem tra va chuan hoa gia tien.
+            // Chuẩn hóa giá tiền.
             $data['price'] = Money::toDecimal(
-                Money::fromDecimal(
-                    $data['price']
-                )
+                Money::fromDecimal($data['price'])
             );
 
-            // Kiem tra trang thai.
+            // Kiểm tra trạng thái.
             if (!in_array(
                 $data['is_active'],
                 ['0', '1'],
                 true
             )) {
-
                 throw new InvalidArgumentException(
                     'Trạng thái sản phẩm không hợp lệ.'
                 );
             }
 
-            // Kiem tra ton kho.
+            // Kiểm tra số lượng tồn kho.
             if (isset($data['stock'])) {
-
                 $stock = filter_var(
                     $data['stock'],
                     FILTER_VALIDATE_INT,
@@ -490,12 +412,11 @@ final class AdminProductController
                         'options' => [
                             'min_range' => 0,
                             'max_range' => 1000000,
-                        ]
+                        ],
                     ]
                 );
 
                 if ($stock === false) {
-
                     throw new InvalidArgumentException(
                         'Số lượng tồn kho không hợp lệ.'
                     );
@@ -504,33 +425,28 @@ final class AdminProductController
                 $data['stock'] = $stock;
             }
 
-            // Khong ghi de ton kho neu form
-            // khong gui stock_expected.
+            // Không ghi đè tồn kho khi thiếu dữ liệu đối chiếu.
             if (
-                $id !== null
-                && !isset($data['stock_expected'])
+                $id !== null &&
+                !isset($data['stock_expected'])
             ) {
-
                 unset($data['stock']);
             }
 
-            // Luu du lieu.
+            // Lưu dữ liệu.
             $this->products->save(
                 $id,
                 $data,
                 (int) Auth::userId()
             );
 
-            return Http::redirect(
-                '/admin/products'
-            );
+            return Http::redirect('/admin/products');
 
         } catch (
             DomainException |
             InvalidArgumentException |
             OverflowException $error
         ) {
-
             return $this->renderForm(
                 $id,
                 array_replace($product, $data),
@@ -540,10 +456,8 @@ final class AdminProductController
             );
 
         } catch (PDOException $error) {
-
             if (
-                (int) ($error->errorInfo[1] ?? 0)
-                !== 1062
+                (int) ($error->errorInfo[1] ?? 0) !== 1062
             ) {
                 throw $error;
             }
@@ -558,10 +472,9 @@ final class AdminProductController
         }
     }
 
-    // ==========================================
-    // 11. HIEN THI FORM SAN PHAM
-    // ==========================================
-
+    /**
+     * Hiển thị form thêm hoặc sửa.
+     */
     private function renderForm(
         ?int $id,
         array $product,
@@ -569,20 +482,13 @@ final class AdminProductController
         int $status = 200,
         array $old = []
     ): ResponseInterface {
-
         $categories = $this->categories->all();
 
-        $base = __DIR__
-            . '/../Views/admin/products/';
+        $base = __DIR__ . '/../Views/admin/products/';
 
-        // Uu tien form dung chung.
         if (is_file($base . 'form.php')) {
-
             $view = 'admin/products/form';
-
         } else {
-
-            // Ho tro form rieng cua nhom.
             $view = $id === null
                 ? 'admin/products/create'
                 : 'admin/products/edit';
@@ -596,23 +502,18 @@ final class AdminProductController
                     : 'Chỉnh sửa sản phẩm',
 
                 'id' => $id,
-
                 'product' => $product,
-
                 'categories' => $categories,
-
                 'old' => $old,
-
                 'error' => $error,
             ],
             $status
         );
     }
 
-    // ==========================================
-    // 12. KIEM TRA ID SAN PHAM
-    // ==========================================
-
+    /**
+     * Lấy ID sản phẩm.
+     */
     private function getId(array $params): ?int
     {
         $id = filter_var(
@@ -621,19 +522,16 @@ final class AdminProductController
             [
                 'options' => [
                     'min_range' => 1,
-                ]
+                ],
             ]
         );
 
-        return $id === false
-            ? null
-            : $id;
+        return $id === false ? null : $id;
     }
 
-    // ==========================================
-    // 13. XU LY LOI 404
-    // ==========================================
-
+    /**
+     * Trả về lỗi 404.
+     */
     private function notFound(): ResponseInterface
     {
         return Http::error(

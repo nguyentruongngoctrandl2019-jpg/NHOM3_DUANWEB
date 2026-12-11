@@ -5,51 +5,151 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\Order;
-use App\Support\{Database, Http, Input};
-use PDO;
-use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
+use App\Support\Auth;
+use App\Support\Http;
+use App\Support\Input;
+
+use InvalidArgumentException;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 final class AdminOrderController
 {
-    public function __construct(private Order $orders, private PDO $db)
-    {
+    public function __construct(
+        private Order $orders,
+        private \PDO $db
+    ) {
     }
 
-    public function index(ServerRequestInterface $request, array $params): ResponseInterface
+    /**
+     * Kiểm tra quyền quản lý đơn hàng.
+     */
+    private function authorize(): ?ResponseInterface
     {
-        return Http::view('admin/orders/index', ['orders' => $this->orders->list()]);
+        if (Auth::userId() === null) {
+            return Http::redirect('/login');
+        }
+
+        if (!Auth::can('orders.manage')) {
+            return Http::error(
+                403,
+                'Bạn không có quyền quản lý đơn hàng.'
+            );
+        }
+
+        return null;
     }
 
-    public function status(ServerRequestInterface $request, array $params): ResponseInterface
-    {
+    /**
+     * Hiển thị danh sách đơn hàng.
+     */
+    public function index(
+        ServerRequestInterface $request,
+        array $params = []
+    ): ResponseInterface {
+        $denied = $this->authorize();
+
+        if ($denied !== null) {
+            return $denied;
+        }
+
+        $orders = $this->orders->list();
+
+        return Http::view(
+            'admin/orders/index',
+            [
+                'pageTitle' => 'Quản lý đơn hàng',
+                'orders' => $orders,
+                'statusLabels' => Order::LABELS,
+            ]
+        );
+    }
+
+    /**
+     * Cập nhật trạng thái đơn hàng.
+     */
+    public function status(
+        ServerRequestInterface $request,
+        array $params = []
+    ): ResponseInterface {
+        $denied = $this->authorize();
+
+        if ($denied !== null) {
+            return $denied;
+        }
+
         $publicId = $params['publicId'] ?? '';
 
-        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/', $publicId)) {
-            return Http::error(404, 'Không tìm thấy đơn hàng.');
+        if (
+            !is_string($publicId)
+            || trim($publicId) === ''
+        ) {
+            return Http::error(
+                400,
+                'Mã đơn hàng không hợp lệ.'
+            );
         }
 
-        $data = Input::form($request);
-        $old = Input::text($data, 'old_status');
-        $new = Input::text($data, 'status');
+        $form = Input::form($request);
 
-        if (!in_array($new, Order::TRANSITIONS[$old] ?? [], true)) {
-            return Http::error(422, 'Chuyển trạng thái không hợp lệ.');
+        $newStatus = $form['status'] ?? '';
+
+        if (!is_string($newStatus)) {
+            return Http::error(
+                400,
+                'Trạng thái đơn hàng không hợp lệ.'
+            );
         }
 
-        $changed = Database::transaction($this->db, function () use ($publicId, $old, $new): bool {
-            if (!$this->orders->transition($publicId, $old, $new)) {
-                return false;
+        $newStatus = trim($newStatus);
+
+        $order = null;
+
+        foreach ($this->orders->list() as $item) {
+            if ($item['public_id'] === $publicId) {
+                $order = $item;
+                break;
             }
+        }
 
-            if ($new === 'cancelled') {
-                $this->orders->restoreStock($publicId);
-            }
+        if ($order === null) {
+            return Http::error(
+                404,
+                'Không tìm thấy đơn hàng.'
+            );
+        }
 
-            return true;
-        });
+        $oldStatus = $order['status'];
 
-        return $changed
-            ? Http::redirect('/admin/orders')
-            : Http::error(409, 'Đơn đã đổi trạng thái hoặc không còn tồn tại.');
+        // Kiểm tra trạng thái mới có hợp lệ không.
+        $allowedStatuses =
+            Order::TRANSITIONS[$oldStatus] ?? [];
+
+        if (!in_array(
+            $newStatus,
+            $allowedStatuses,
+            true
+        )) {
+            return Http::error(
+                422,
+                'Không thể chuyển sang trạng thái này.'
+            );
+        }
+
+        // Cập nhật trạng thái.
+        $updated = $this->orders->transition(
+            $publicId,
+            $oldStatus,
+            $newStatus
+        );
+
+        if (!$updated) {
+            return Http::error(
+                409,
+                'Đơn hàng đã thay đổi. Vui lòng tải lại trang.'
+            );
+        }
+
+        return Http::redirect('/admin/orders');
     }
 }

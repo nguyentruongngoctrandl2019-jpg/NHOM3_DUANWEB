@@ -12,12 +12,15 @@ final class Auth
 
     public static function userId(): ?int
     {
-        return $_SESSION['user_id'] ?? null;
+        return isset($_SESSION['user_id'])
+            ? (int) $_SESSION['user_id']
+            : null;
     }
 
     public static function refresh(Permission $model): void
     {
         self::$permissions = [];
+
         $id = self::userId();
 
         if ($id === null) {

@@ -1,114 +1,69 @@
-<?php
 
-declare(strict_types=1);
+<?php
 
 use App\Controllers\AdminProductController;
 
 return [
-
-    // ==========================================
-    // 1. DANH SACH SAN PHAM
-    // ==========================================
-
+    // Danh sách sản phẩm
     [
         'name' => 'admin.products.index',
         'method' => 'GET',
         'path' => '/admin/products',
-        'handler' => [
-            AdminProductController::class,
-            'index'
-        ],
+        'handler' => [AdminProductController::class, 'index'],
         'access' => 'products.manage',
     ],
 
-    // ==========================================
-    // 2. HIEN THI FORM THEM SAN PHAM
-    // ==========================================
-
+    // Hiển thị form thêm sản phẩm
     [
         'name' => 'admin.products.create',
         'method' => 'GET',
         'path' => '/admin/products/create',
-        'handler' => [
-            AdminProductController::class,
-            'create'
-        ],
+        'handler' => [AdminProductController::class, 'create'],
         'access' => 'products.manage',
     ],
 
-    // ==========================================
-    // 3. LUU SAN PHAM MOI
-    // ==========================================
-
+    // Lưu sản phẩm mới
     [
         'name' => 'admin.products.store',
         'method' => 'POST',
         'path' => '/admin/products/create',
-        'handler' => [
-            AdminProductController::class,
-            'store'
-        ],
+        'handler' => [AdminProductController::class, 'store'],
         'access' => 'products.manage',
     ],
 
-    // ==========================================
-    // 4. HIEN THI FORM CHINH SUA
-    // ==========================================
-
+    // Hiển thị form sửa sản phẩm
     [
         'name' => 'admin.products.edit',
         'method' => 'GET',
         'path' => '/admin/products/{id}/edit',
-        'handler' => [
-            AdminProductController::class,
-            'edit'
-        ],
+        'handler' => [AdminProductController::class, 'edit'],
         'access' => 'products.manage',
     ],
 
-    // ==========================================
-    // 5. CAP NHAT SAN PHAM
-    // ==========================================
-
+    // Cập nhật sản phẩm
     [
         'name' => 'admin.products.update',
         'method' => 'POST',
         'path' => '/admin/products/{id}/edit',
-        'handler' => [
-            AdminProductController::class,
-            'update'
-        ],
+        'handler' => [AdminProductController::class, 'update'],
         'access' => 'products.manage',
     ],
 
-    // ==========================================
-    // 6. NGUNG KINH DOANH SAN PHAM
-    // ==========================================
-
+    // Ngừng kinh doanh sản phẩm
     [
         'name' => 'admin.products.disable',
         'method' => 'POST',
         'path' => '/admin/products/{id}/disable',
-        'handler' => [
-            AdminProductController::class,
-            'disable'
-        ],
+        'handler' => [AdminProductController::class, 'disable'],
         'access' => 'products.manage',
     ],
 
-    // ==========================================
-    // 7. DIEU CHINH TON KHO
-    // ==========================================
-
+    // Điều chỉnh tồn kho
     [
         'name' => 'admin.products.stock',
         'method' => 'POST',
         'path' => '/admin/products/{id}/stock',
-        'handler' => [
-            AdminProductController::class,
-            'adjustStock'
-        ],
+        'handler' => [AdminProductController::class, 'adjustStock'],
         'access' => 'products.manage',
     ],
-
 ];
