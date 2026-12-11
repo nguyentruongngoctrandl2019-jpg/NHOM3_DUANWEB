@@ -149,6 +149,14 @@ final class Kernel
                 );
             }
 
+            // Cho phep cac route gio hang hoat dong khi chua dang nhap neu metadata chua set public.
+            if (
+                $class === CartController::class
+                && $access === 'login'
+            ) {
+                $access = 'public';
+            }
+
             // Cap nhat quyen nguoi dung.
             if (
                 $class !== HealthController::class
@@ -330,7 +338,8 @@ final class Kernel
                         new CheckoutInventory(
                             $this->db()
                         )
-                    )
+                    ),
+                    new Product($this->db())
                 ),
 
             // THANH TOAN.

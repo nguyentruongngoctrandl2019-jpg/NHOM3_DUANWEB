@@ -17,16 +17,16 @@ final class ProductController
     ) {
     }
 
-    public function index(ServerRequestInterface $request, array $params): ResponseInterface
+    public function index(ServerRequestInterface $request, array$params): ResponseInterface
     {
-        $query = $request->getQueryParams();
+        $query =$request->getQueryParams();
 
         // Trả danh sách sản phẩm gợi ý cho ô tìm kiếm trên header.
         if (($query['suggest'] ?? null) === '1') {
             $category = Input::text($query, 'category');
             $keyword = mb_substr(Input::text($query, 'q'), 0, 100, 'UTF-8');
 
-            $products = $this->products->suggestions($category, $keyword);
+            $products =$this->products->suggestions($category,$keyword);
 
             return new Response(
                 200,
@@ -40,15 +40,15 @@ final class ProductController
             );
         }
 
-        $categories = $this->categories->all();
+        $categories =$this->categories->all();
 
         $categoryKey = Input::text($query, 'category');
         $categoryId = Input::positive($query['category'] ?? null);
-        $categorySlug = $categoryKey;
+        $categorySlug =$categoryKey;
 
-        foreach ($categories as $category) {
-            if ($category['slug'] === $categoryKey || (int) $category['id'] === $categoryId) {
-                $categorySlug = $category['slug'];
+        foreach ($categories as$category) {
+            if ($category['slug'] ===$categoryKey || (int) $category['id'] ===$categoryId) {
+                $categorySlug =$category['slug'];
                 break;
             }
         }
@@ -63,24 +63,31 @@ final class ProductController
 
         $filters = [
             'q' => $search,
-            'category' => $categorySlug !== '' ? $categorySlug : null,
+            'category' => $categorySlug !== '' ?$categorySlug : null,
             'page' => Input::positive($query['page'] ?? null) ?? 1,
         ];
 
         $data = $this->products->search($filters);
+
+        $totalProductsCount = (int) ($data['total']
+            ?? $data['totalCount']
+            ?? $data['count']
+            ?? (isset($data['products']) && is_array($data['products']) ? count($data['products']) : 0)
+        );
 
         return Http::view('catalog/index', $data + [
             'categories' => $categories,
             'filters' => $filters,
             'category' => $categorySlug,
             'search' => $search,
+            'totalProductsCount' => $totalProductsCount,
         ]);
     }
 
-    public function show(ServerRequestInterface $request, array $params): ResponseInterface
+    public function show(ServerRequestInterface $request, array$params): ResponseInterface
     {
         $id = Input::positive($params['id'] ?? null);
-        $product = $id === null ? null : $this->products->findActive($id);
+        $product =$id === null ? null : $this->products->findActive($id);
 
         return $product === null
             ? Http::error(404, 'Không tìm thấy sản phẩm.')

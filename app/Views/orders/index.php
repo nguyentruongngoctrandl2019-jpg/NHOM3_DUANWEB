@@ -1,29 +1,86 @@
 <?php
-$orders = $orders ?? null;
 
-if (!is_array($orders)) {
+use App\Models\Order;
+
+if (
+    !isset($orders, $e, $money, $csrf)
+    || !is_array($orders)
+    || !is_callable($e)
+    || !is_callable($money)
+    || !is_string($csrf)
+    || !is_file($csrf)
+) {
     http_response_code(500);
-    echo '<p>Chưa tải được lịch sử đơn hàng.</p>';
+    echo '<p>Chưa tải được dữ liệu quản lý đơn hàng.</p>';
     return;
 }
-$e = static fn($value): string =>
-    htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 
-<main class="mx-auto max-w-4xl p-6">
-    <h1 class="mb-4 text-2xl font-bold">Lịch sử đơn hàng</h1>
+<h1>Quản lý đơn hàng</h1>
 
+<div class="panel table-scroll">
     <?php if ($orders === []): ?>
-        <p>Bạn chưa có đơn hàng nào.</p>
-    <?php endif; ?>
+        <p>Chưa có đơn hàng.</p>
+    <?php else: ?>
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Người nhận</th>
+                    <th>Tổng COD</th>
+                    <th>Trạng thái</th>
+                    <th>Cập nhật</th>
+                </tr>
+            </thead>
 
-    <?php foreach ($orders as $order): ?>
-        <article class="mb-3 rounded border p-4">
-            <p>Trạng thái: <?= $e($order['status']) ?></p>
-            <p>Tổng tiền: <?= number_format((int) $order['total'], 0, ',', '.') ?> ₫</p>
-            <a class="text-blue-700 underline" href="/orders/<?= rawurlencode($order['public_id']) ?>">
-                Xem đơn <?= $e($order['public_id']) ?>
-            </a>
-        </article>
-    <?php endforeach; ?>
-</main>
+            <tbody>
+                <?php foreach ($orders as $order): ?>
+                    <?php
+                    $status = $order['status'];
+                    $options = Order::TRANSITIONS[$status] ?? [];
+                    $statusLabel = Order::LABELS[$status] ?? $status;
+                    $publicId = (string) $order['public_id'];
+                    ?>
+
+                    <tr>
+                        <td>
+                            <?= $e($publicId) ?><br>
+                            <span class="subtle"><?= $e($order['created_at']) ?></span>
+                        </td>
+
+                        <td><?= $e($order['recipient_name']) ?></td>
+                        <td><?= $money((string) $order['grand_total']) ?></td>
+                        <td><?= $e($statusLabel) ?></td>
+
+                        <td>
+                            <?php if ($options !== []): ?>
+                                <form action="/admin/orders/<?= rawurlencode($publicId) ?>/status" method="post"
+                                    class="inline-form">
+                                    <?php require $csrf; ?>
+
+                                    <input type="hidden" name="old_status" value="<?= $e($status) ?>">
+
+                                    <select name="status" required aria-label="Trạng thái mới cho đơn <?= $e($publicId) ?>">
+                                        <option value="">Chọn trạng thái</option>
+
+                                        <?php foreach ($options as $option): ?>
+                                            <option value="<?= $e($option) ?>">
+                                                <?= $e(Order::LABELS[$option] ?? $option) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+
+                                    <button type="submit" class="button secondary">
+                                        Lưu
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                —
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+</div>

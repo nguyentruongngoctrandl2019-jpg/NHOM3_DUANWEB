@@ -14,19 +14,6 @@ $csrf = __DIR__ . '/../layouts/csrf.php';
 
 ?>
 
-declare(strict_types=1);
-
-$title = 'Đăng ký tài khoản - CT TECH STORE';
-
-$e = $e ?? static fn($value): string =>
-htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-
-$name = $name ?? '';
-$email = $email ?? '';
-$error = $error ?? '';
-
-?>
-
 <style>
     .register-page {
         display: flex;

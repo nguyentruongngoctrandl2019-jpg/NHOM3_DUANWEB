@@ -1,15 +1,5 @@
 <?php
 
-$title = 'Đăng nhập';
-
-$renderAccountForm = require __DIR__ . '/account-form.php';
-
-$renderAccountForm(false, [
-    'email' => $email ?? '',
-    'error' => $error ?? '',
-    'success' => $success ?? false,
-]);
-
 declare(strict_types=1);
 
 use App\Support\Csrf;
@@ -17,10 +7,11 @@ use App\Support\Csrf;
 $title = 'Đăng nhập - CT TECH STORE';
 
 $e = $e ?? static fn($value): string =>
-    htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 $email = $email ?? '';
 $error = $error ?? '';
+$success = (bool) ($success ?? false);
 $csrfToken = $csrfToken ?? Csrf::token();
 
 ?>
@@ -173,6 +164,16 @@ $csrfToken = $csrfToken ?? Csrf::token();
         font-size: 14px;
     }
 
+    .login-success {
+        background: #ecfdf3;
+        color: #166534;
+        padding: 12px;
+        border: 1px solid #bbf7d0;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
     @media (max-width: 500px) {
         .login-card {
             padding: 25px 20px;
@@ -204,6 +205,15 @@ $csrfToken = $csrfToken ?? Csrf::token();
         <p class="login-description">
             Chào mừng bạn đến với CT TECH STORE
         </p>
+
+        <!-- THONG BAO DANG KY THANH CONG -->
+        <?php if ($success): ?>
+
+            <div class="login-success" role="status">
+                Đăng ký thành công. Hãy đăng nhập bằng tài khoản vừa tạo.
+            </div>
+
+        <?php endif; ?>
 
         <!-- THONG BAO LOI -->
         <?php if (is_string($error) && $error !== ''): ?>
