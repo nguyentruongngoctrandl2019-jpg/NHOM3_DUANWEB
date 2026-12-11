@@ -506,19 +506,51 @@ $headerMenus = [
                     </svg>
                 </summary>
 
+<<<<<<< HEAD
                 <div class="ct-header-account-menu">
                     <?php if ($headerLoggedIn): ?>
                         <div class="ct-header-account-label">Tài khoản của bạn</div>
                         <a href="/orders">Đơn hàng của tôi</a>
+=======
+               
+        
+<div class="ct-header-account-menu">
+>>>>>>> 2d9a64d798e72a0518b5aa2f5abf4c95d75acd3a
 
-                        <?php if (Auth::can('products.manage')): ?>
-                            <a href="/admin/products">Quản lý sản phẩm</a>
-                        <?php endif; ?>
+    <?php if ($headerLoggedIn): ?>
 
-                        <?php if (Auth::can('orders.manage')): ?>
-                            <a href="/admin/orders">Quản lý đơn hàng</a>
-                        <?php endif; ?>
+        <?php if (Auth::can('products.manage') || Auth::can('orders.manage')): ?>
+            <a href="/admin/products">Trang quản trị Admin</a>
+        <?php endif; ?>
 
+        <?php if (Auth::can('products.manage')): ?>
+            <a href="/admin/products">Quản lý sản phẩm</a>
+        <?php endif; ?>
+
+        <?php if (Auth::can('orders.manage')): ?>
+            <a href="/admin/orders">Quản lý đơn hàng</a>
+        <?php endif; ?>
+
+        <form action="/logout" method="post">
+            <input
+                type="hidden"
+                name="_csrf"
+                value="<?= $headerEscape(Csrf::token()) ?>"
+            >
+            <button type="submit">Đăng xuất</button>
+        </form>
+
+    <?php else: ?>
+
+        <a href="/login">Đăng nhập</a>
+        <a href="/register">Đăng ký</a>
+
+    <?php endif; ?>
+
+</div>
+</details>
+
+<<<<<<< HEAD
                         <form action="/logout" method="post">
                             <input type="hidden" name="_csrf" value="<?= $headerEscape(Csrf::token()) ?>">
                             <button type="submit">Đăng xuất</button>
@@ -530,6 +562,8 @@ $headerMenus = [
                     <?php endif; ?>
                 </div>
             </details>
+=======
+>>>>>>> 2d9a64d798e72a0518b5aa2f5abf4c95d75acd3a
 
             <a href="/cart" class="ct-header-action">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"

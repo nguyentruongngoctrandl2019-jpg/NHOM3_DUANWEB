@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 namespace App\Support;
@@ -9,6 +8,7 @@ use App\Models\AdminManagement;
 use App\Controllers\AdminDashboardController;
 use App\Controllers\AdminOrderController;
 use App\Controllers\AdminProductController;
+use App\Controllers\AdminDashboardController;
 use App\Controllers\AuthController;
 use App\Controllers\CartController;
 use App\Controllers\CheckoutController;
@@ -375,6 +375,7 @@ final class Kernel
 
             // QUAN LY SAN PHAM.
             AdminProductController::class =>
+<<<<<<< HEAD
             new AdminProductController(
                 new AdminProduct($this->db()),
                 new Category($this->db())
@@ -384,6 +385,20 @@ final class Kernel
             new AdminManagementController(
                 new AdminManagement($this->db())
             ),
+=======
+                new AdminProductController(
+                    new AdminProduct($this->db()),
+                    new Category($this->db())
+                ),
+
+            // TRANG TONG QUAN QUAN TRI.
+            AdminDashboardController::class =>
+                new AdminDashboardController(
+                    $this->db()
+                ),
+
+            // CHI DUOC CO MOT DEFAULT.
+>>>>>>> 2d9a64d798e72a0518b5aa2f5abf4c95d75acd3a
             default =>
             $this->createDefaultController($class),
         };
