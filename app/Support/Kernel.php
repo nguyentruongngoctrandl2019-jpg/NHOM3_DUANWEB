@@ -1,11 +1,11 @@
 <?php
-
 declare(strict_types=1);
 
 namespace App\Support;
 
 use App\Controllers\AdminOrderController;
 use App\Controllers\AdminProductController;
+use App\Controllers\AdminDashboardController;
 use App\Controllers\AuthController;
 use App\Controllers\CartController;
 use App\Controllers\CheckoutController;
@@ -367,6 +367,13 @@ final class Kernel
                     new Category($this->db())
                 ),
 
+            // TRANG TONG QUAN QUAN TRI.
+            AdminDashboardController::class =>
+                new AdminDashboardController(
+                    $this->db()
+                ),
+
+            // CHI DUOC CO MOT DEFAULT.
             default =>
                 $this->createDefaultController($class),
         };

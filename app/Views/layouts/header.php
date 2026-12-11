@@ -302,28 +302,43 @@ $headerMenus = [
                     <span>Tài khoản</span>
                 </summary>
 
-                <div class="ct-header-account-menu">
-                    <?php if ($headerLoggedIn): ?>
-                        <a href="/orders">Đơn hàng của tôi</a>
+               
+        
+<div class="ct-header-account-menu">
 
-                        <?php if (Auth::can('products.manage')): ?>
-                            <a href="/admin/products">Quản lý sản phẩm</a>
-                        <?php endif; ?>
+    <?php if ($headerLoggedIn): ?>
 
-                        <?php if (Auth::can('orders.manage')): ?>
-                            <a href="/admin/orders">Quản lý đơn hàng</a>
-                        <?php endif; ?>
+        <?php if (Auth::can('products.manage') || Auth::can('orders.manage')): ?>
+            <a href="/admin/products">Trang quản trị Admin</a>
+        <?php endif; ?>
 
-                        <form action="/logout" method="post">
-                            <input type="hidden" name="_csrf" value="<?= $headerEscape(Csrf::token()) ?>">
-                            <button type="submit">Đăng xuất</button>
-                        </form>
-                    <?php else: ?>
-                        <a href="/login">Đăng nhập</a>
-                        <a href="/register">Đăng ký</a>
-                    <?php endif; ?>
-                </div>
-            </details>
+        <?php if (Auth::can('products.manage')): ?>
+            <a href="/admin/products">Quản lý sản phẩm</a>
+        <?php endif; ?>
+
+        <?php if (Auth::can('orders.manage')): ?>
+            <a href="/admin/orders">Quản lý đơn hàng</a>
+        <?php endif; ?>
+
+        <form action="/logout" method="post">
+            <input
+                type="hidden"
+                name="_csrf"
+                value="<?= $headerEscape(Csrf::token()) ?>"
+            >
+            <button type="submit">Đăng xuất</button>
+        </form>
+
+    <?php else: ?>
+
+        <a href="/login">Đăng nhập</a>
+        <a href="/register">Đăng ký</a>
+
+    <?php endif; ?>
+
+</div>
+</details>
+
 
             <a href="/cart" class="ct-header-action">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"

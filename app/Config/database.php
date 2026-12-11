@@ -7,6 +7,6 @@ return [
     'port' => 3306,
     'name' => 'ct_tech_store_dev',
     'user' => 'root',
-    'password' => '',
+    'password' => 'mysql',
     'charset' => 'utf8mb4',
 ];
