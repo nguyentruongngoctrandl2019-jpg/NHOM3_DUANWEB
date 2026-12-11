@@ -506,16 +506,10 @@ $headerMenus = [
                     </svg>
                 </summary>
 
-<<<<<<< HEAD
                 <div class="ct-header-account-menu">
                     <?php if ($headerLoggedIn): ?>
                         <div class="ct-header-account-label">Tài khoản của bạn</div>
                         <a href="/orders">Đơn hàng của tôi</a>
-=======
-               
-        
-<div class="ct-header-account-menu">
->>>>>>> 2d9a64d798e72a0518b5aa2f5abf4c95d75acd3a
 
     <?php if ($headerLoggedIn): ?>
 
@@ -550,7 +544,6 @@ $headerMenus = [
 </div>
 </details>
 
-<<<<<<< HEAD
                         <form action="/logout" method="post">
                             <input type="hidden" name="_csrf" value="<?= $headerEscape(Csrf::token()) ?>">
                             <button type="submit">Đăng xuất</button>
@@ -562,8 +555,6 @@ $headerMenus = [
                     <?php endif; ?>
                 </div>
             </details>
-=======
->>>>>>> 2d9a64d798e72a0518b5aa2f5abf4c95d75acd3a
 
             <a href="/cart" class="ct-header-action">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
